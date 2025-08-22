@@ -1,0 +1,57 @@
+package com.eduardo.gateway.security;
+
+import java.util.Arrays;
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+//import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;;
+
+
+
+
+
+@Configuration
+public class SecurityConfig {
+
+	@Bean
+    SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+        http
+            .csrf(ServerHttpSecurity.CsrfSpec::disable) // Quitar en caso de que se quede como el profe
+            
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            //.cors(Customizer.withDefaults()) //Esto lo agrego pero se quitaria lo de arriba
+            .authorizeExchange(exchange -> exchange
+                .pathMatchers("/login").permitAll() // Permite el acceso sin autenticación a la ruta de login
+                //.pathMatchers(HttpMethod.OPTIONS).permitAll() // Esto lo agrego pero se tiene que quitar la linea de arriva
+                .anyExchange().authenticated()
+            )
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+
+        return http.build();
+        
+        
+        
+    }
+	
+	
+	//Esto lo agregamos porque quitamos los flugs de POM
+    @Bean
+    CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedMethods(Arrays.asList("GET","POST","PUT", "DELETE", "OPTIONS","PATCH","OPTION"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowCredentials(true);
+        
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}

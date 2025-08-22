@@ -1,0 +1,5 @@
+package com.eduardo.oauth.services;
+
+public class UsuarioServiceImpl {
+
+}
